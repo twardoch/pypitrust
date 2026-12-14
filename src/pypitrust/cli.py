@@ -13,6 +13,7 @@ from pathlib import Path
 import fire
 from loguru import logger
 from rich.console import Console
+from rich.markup import escape
 
 from . import __version__, batch, github, pypi, scaffold
 from . import config as _config
@@ -36,7 +37,7 @@ def _settings(config_path: str | None, **overrides) -> _config.Settings:
 
 def _step(msg: str) -> None:
     style = "yellow" if msg.startswith(("WARNING", "would")) else "green"
-    console.print(f"  [{style}]•[/] {msg}")
+    console.print(f"  [{style}]•[/] {escape(msg)}")
 
 
 def _package_from_repo(ref: Repo) -> str:
@@ -176,7 +177,9 @@ def _setup_one(
     except RuntimeError as exc:
         Console(stderr=True).print(f"[red]✗ {exc}[/red]")
         sys.exit(1)
-    console.print("Done. Release with: [cyan]./publish.sh[/] or push a vX.Y.Z tag")
+    console.print(
+        "Done. Release with: [cyan]./publish.sh[/] (tags, pushes, then dispatches the workflow)"
+    )
 
 
 def workflow(
@@ -202,11 +205,13 @@ def upgrade(
     config: str | None = None,
     verbose: bool = False,
 ) -> None:
-    """Write the release workflow, publish.sh and build.sh into a local clone (no commit).
+    """Write the release workflow, build.sh, release.sh and publish.sh into a local clone (no commit).
 
-    Replaces the workflow and publish.sh, adds build.sh only when missing,
-    gitignores and untracks the hatch-vcs version file, and warns about other
-    workflows that also publish to PyPI.
+    Replaces all four (repo-specific build steps go in build.post.sh), adds the
+    standard Python/macOS .gitignore lines and untracks .DS_Store, gitignores and
+    untracks the hatch-vcs version file, warns about pyproject settings that keep
+    hatch-vcs from deriving the version, and warns about other workflows that
+    also publish to PyPI.
     """
     _configure_logging(verbose)
     s = _settings(

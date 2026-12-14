@@ -12,6 +12,26 @@ from .config import Settings
 from .render import render, template
 
 UPLOAD_WORKFLOW = ".github/workflows/pypi-upload.yml"
+GITIGNORE_BLOCK = (
+    ".DS_Store",
+    "__pycache__/",
+    "*.py[cod]",
+    "*.egg-info/",
+    ".eggs/",
+    "build/",
+    "dist/",
+    ".venv/",
+    ".pytest_cache/",
+    ".ruff_cache/",
+    ".mypy_cache/",
+    ".coverage",
+    ".coverage.*",
+    "htmlcov/",
+    ".tox/",
+    ".nox/",
+    "__version__.py",
+    "_version.py",
+)
 PUBLISH_MARKERS = re.compile(
     r"gh-action-pypi-publish|twine upload|uv publish|PYPI_TOKEN|PYPI_API_TOKEN"
 )
@@ -57,6 +77,47 @@ def ensure_ignored(root: Path, rel: str) -> list[str]:
     return msgs
 
 
+def ensure_gitignore(root: Path) -> list[str]:
+    """Add the standard Python/macOS ignores that .gitignore lacks; untrack .DS_Store."""
+    gi = root / ".gitignore"
+    text = gi.read_text() if gi.exists() else ""
+    have = {line.strip() for line in text.splitlines()}
+    missing = [p for p in GITIGNORE_BLOCK if p not in have]
+    msgs = []
+    if missing:
+        sep = "" if text.endswith("\n") or not text else "\n"
+        head = "" if not text else "\n"
+        gi.write_text(
+            text
+            + sep
+            + head
+            + "# Python and macOS (pypitrust)\n"
+            + "".join(f"{p}\n" for p in missing)
+        )
+        msgs.append(f".gitignore += {' '.join(missing)}")
+    tracked = _git(root, "ls-files", "-z", "--", "*.DS_Store", ".DS_Store").stdout
+    for rel in filter(None, tracked.split("\0")):
+        _git(root, "rm", "--cached", "-q", "--", rel)
+        msgs.append(f"untracked {rel}")
+    return msgs
+
+
+def hatch_vcs_problems(pyproject_text: str) -> list[str]:
+    """Warnings when the project does not take its version from git tags via hatch-vcs."""
+    data = tomllib.loads(pyproject_text)
+    project = data.get("project", {})
+    requires = " ".join(data.get("build-system", {}).get("requires", []))
+    source = data.get("tool", {}).get("hatch", {}).get("version", {}).get("source")
+    problems = []
+    if "version" not in project.get("dynamic", []) or "version" in project:
+        problems.append(
+            '[project] must have dynamic = ["version"] and no static version'
+        )
+    if "hatch-vcs" not in requires or source != "vcs":
+        problems.append('build needs hatch-vcs and [tool.hatch.version] source = "vcs"')
+    return [f"WARNING: {p}" for p in problems]
+
+
 def other_publishers(root: Path, workflow: str = "release.yml") -> list[str]:
     """Workflows other than ours that also upload to PyPI."""
     wf = root / ".github" / "workflows"
@@ -70,18 +131,22 @@ def other_publishers(root: Path, workflow: str = "release.yml") -> list[str]:
 
 
 def upgrade(root: Path, package: str, settings: Settings | None = None) -> list[str]:
-    """Write the release workflow, publish.sh and build.sh, and fix .gitignore.
+    """Write the release workflow, build.sh, release.sh and publish.sh; fix .gitignore.
 
-    The workflow and publish.sh are replaced; build.sh is only added when missing.
-    Returns one message per action.
+    All four files are replaced (repo-specific build steps go in build.post.sh).
+    publish.sh runs release.sh, which runs build.sh. Returns one message per action.
     """
     s = settings or Settings()
     msgs = [
         write(root, workflow_path(s), render("release.yml.tmpl", package, s), True),
+        write(root, "build.sh", render("build.sh.tmpl", package, s), True),
+        write(root, "release.sh", render("release.sh.tmpl", package, s), True),
         write(root, "publish.sh", render("publish.sh.tmpl", package, s), True),
-        write(root, "build.sh", render("build.sh.tmpl", package, s), False),
     ]
-    vfile = version_file((root / "pyproject.toml").read_text())
+    msgs += ensure_gitignore(root)
+    pyproject = (root / "pyproject.toml").read_text()
+    msgs += hatch_vcs_problems(pyproject)
+    vfile = version_file(pyproject)
     if vfile:
         msgs += ensure_ignored(root, vfile)
     else:
