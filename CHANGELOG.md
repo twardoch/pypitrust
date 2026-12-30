@@ -6,6 +6,7 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- The browser note is no longer modal. It names PyPI, the Chrome for Testing window and what to do (needs PlaywrightAuthor 1.0.29).
 - A login or password-confirmation timeout now ends with a clear message and exit 1 instead of a traceback (`pypi.LoginTimeout`).
 
 ## 1.0.0 (2026-11-16)

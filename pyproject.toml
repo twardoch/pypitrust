@@ -30,7 +30,7 @@ dependencies = [
   "fire>=0.7",
   "rich>=13",
   "loguru>=0.7",
-  "playwrightauthor>=1.0.26",
+  "playwrightauthor>=1.0.29",
 ]
 
 [project.urls]

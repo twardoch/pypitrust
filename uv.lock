@@ -500,7 +500,7 @@ wheels = [
 
 [[package]]
 name = "playwrightauthor"
-version = "1.0.26"
+version = "1.0.29"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
@@ -516,9 +516,9 @@ dependencies = [
     { name = "rich" },
     { name = "tomli-w" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c6/1c/81a4bc78d2c953dd42284d24e0b3851b8a465d282e5361c2fe2760dda539/playwrightauthor-1.0.26.tar.gz", hash = "sha256:62d9a622cde098c79cd710df515f4d750cefeb2070d8244ecd17395a0a6a7ea7", size = 965534, upload-time = "2026-11-11T20:16:57.982Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/ed/4dc63081797c460b1fb059c1654f2a296f2602fa351cc484cb2f818b4648/playwrightauthor-1.0.29.tar.gz", hash = "sha256:d9d868b6361e77c4b8c9e194cdb1bb92575d2516d859c6e23e87d4b9d6f6007f", size = 972725, upload-time = "2026-12-30T19:19:56.107Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f8/70/2440d16b5dd6e5ce46c8047b9679c58ac205ebb6efb3040729e57dc3bf23/playwrightauthor-1.0.26-py3-none-any.whl", hash = "sha256:b1770e4cf350e2c01c0da46710159e876a15bf7d80444e1e42d8e28ad85e36e7", size = 98305, upload-time = "2026-11-11T20:16:55.354Z" },
+    { url = "https://files.pythonhosted.org/packages/56/d4/d5a93acf59fe58027d335c12fe831077eb977e702c2756f1a048b1d3406f/playwrightauthor-1.0.29-py3-none-any.whl", hash = "sha256:c3953ca26373823904ee841967b125959f1fd4551221d40353ecd682ba5f27da", size = 103629, upload-time = "2026-12-30T19:19:54.851Z" },
 ]
 
 [[package]]
@@ -600,7 +600,7 @@ dev = [
 requires-dist = [
     { name = "fire", specifier = ">=0.7" },
     { name = "loguru", specifier = ">=0.7" },
-    { name = "playwrightauthor", specifier = ">=1.0.26" },
+    { name = "playwrightauthor", specifier = ">=1.0.29" },
     { name = "rich", specifier = ">=13" },
 ]
 

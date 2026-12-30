@@ -180,7 +180,11 @@ def register(pub: Publisher, settings: Settings | None = None) -> str:
 
     exists = project_exists(pub)
     url, form = form_target(pub, exists)
-    with Browser(profile=settings.profile) as browser:
+    with Browser(
+        profile=settings.profile,
+        service=pub.host,
+        task="Log in if the page asks for it. The rest is automatic.",
+    ) as browser:
         page = browser.get_page()
         page.set_default_timeout(settings.action_timeout * 1000)
         page.goto(url)

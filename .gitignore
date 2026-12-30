@@ -227,3 +227,6 @@ src/pypitrust/__version__.py
 # local pypitrust run state
 *.status.json
 _private/
+
+# macOS Finder
+.DS_Store
